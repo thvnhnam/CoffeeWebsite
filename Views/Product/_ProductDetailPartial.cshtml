@@ -1,0 +1,83 @@
+@model CoffeeWebsite.Models.Product
+
+<div class="modal-body position-relative d-flex flex-column flex-md-row align-items-center">
+    <!-- Nút đóng -->
+    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal"></button>
+
+    <!-- Ảnh -->
+    <img src="@Model.ImageUrl" alt="@Model.Name"
+         class="img-fluid rounded me-md-4 mb-3 mb-md-0"
+         style="max-width: 300px; object-fit: cover;">
+
+    <!-- Thông tin -->
+    <div>
+        <h3 class="fw-bold mb-3">@Model.Name</h3>
+        <p class="text-muted">@Model.Description</p>
+
+        <h4 class="text-danger fw-bold">
+            <span id="price-value">@Model.Price.ToString("N0")</span> VNĐ
+        </h4>
+
+        <!-- Số lượng -->
+        <div class="d-flex align-items-center mt-3 mb-3">
+            <label class="me-2 fw-bold">Số lượng:</label>
+            <div class="d-flex align-items-center">
+                <button type="button" class="btn btn-outline-secondary btn-sm quantity-btn" id="btnDecrease">-</button>
+                <input type="number" id="quantityInput" name="quantity" value="1" min="1"
+                       class="form-control text-center mx-2 quantity-input">
+                <button type="button" class="btn btn-outline-secondary btn-sm quantity-btn" id="btnIncrease">+</button>
+            </div>
+        </div>
+
+        <!-- Form thêm vào giỏ -->
+        <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <input type="hidden" name="quantity" id="quantityHidden" value="1" />
+            <button type="submit" class="btn btn-success rounded-pill px-4 mt-2" style="background-color:#ffb347;border:none;color:white;">
+                <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const price = @Model.Price;
+        const priceSpan = document.getElementById("price-value");
+        const quantityInput = document.getElementById("quantityInput");
+        const quantityHidden = document.getElementById("quantityHidden");
+        let btnIncrease = document.getElementById("btnIncrease");
+        let btnDecrease = document.getElementById("btnDecrease");
+
+        // 🧹 Clone lại nút để xóa toàn bộ event cũ
+        btnIncrease.replaceWith(btnIncrease.cloneNode(true));
+        btnDecrease.replaceWith(btnDecrease.cloneNode(true));
+
+        // Lấy lại phần tử mới (sau khi clone)
+        btnIncrease = document.getElementById("btnIncrease");
+        btnDecrease = document.getElementById("btnDecrease");
+
+        function updatePrice() {
+            let qty = parseInt(quantityInput.value);
+            if (isNaN(qty) || qty < 1) qty = 1;
+            quantityInput.value = qty;
+            quantityHidden.value = qty;
+            const total = price * qty;
+            priceSpan.textContent = total.toLocaleString("vi-VN");
+        }
+
+        btnIncrease.addEventListener("click", () => {
+            quantityInput.value = parseInt(quantityInput.value) + 1;
+            updatePrice();
+        });
+
+        btnDecrease.addEventListener("click", () => {
+            if (parseInt(quantityInput.value) > 1) {
+                quantityInput.value = parseInt(quantityInput.value) - 1;
+                updatePrice();
+            }
+        });
+
+        quantityInput.addEventListener("input", updatePrice);
+    });
+</script>

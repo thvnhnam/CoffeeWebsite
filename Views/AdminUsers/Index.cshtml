@@ -1,0 +1,98 @@
+@model IEnumerable<UserWithOrderCountVM>
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+    Layout = "_AdminLayout";
+}
+
+<h2 class="mb-4">👤 Quản lý tài khoản</h2>
+
+<table class="table align-middle text-center shadow-sm">
+    <thead class="table-dark text-center">
+        <tr>
+            <th>ID</th>
+            <th>Tên đăng nhập</th>
+            <th>Email</th>
+            <th>Tổng đơn</th>
+            <th>Quyền</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr id="row-@u.User.Id">
+                <td>@u.User.Id</td>
+                <td>@u.User.Username</td>
+                <td>@u.User.Email</td>
+                <td>@u.OrderCount</td>
+
+                <td>
+                    <select class="form-select form-select-sm role-select" data-id="@u.User.Id">
+                        <option value="Customer" selected="@(u.User.Role == "Customer")">Customer</option>
+                        <option value="Admin" selected="@(u.User.Role == "Admin")">Admin</option>
+                    </select>
+                </td>
+
+                <td>
+                    <a href="javascript:void(0)" class="action-btn delete btn-delete" data-id="@u.User.Id">
+                        🗑️ Xóa
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+<!-- Modal -->
+<div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" id="userModalContent"></div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    $(document).ready(function () {
+
+        $(".role-select").change(function () {
+            const id = $(this).data("id");
+            const role = $(this).val();
+            $.post("/AdminUsers/UpdateRole", { id, role }, res => {
+                if (res.success) {
+                    console.log("Cập nhật quyền thành công");
+                } else {
+                    alert(res.message);
+                }
+            });
+        });
+
+        $(".btn-delete").click(function () {
+            var id = $(this).data("id");
+            $.get("/AdminUsers/DeletePartial/" + id, function (html) {
+                $("#userModalContent").html(html);
+                $("#userModal").modal("show");
+            });
+        });
+
+        $(document).on("click", "#confirmDeleteBtn", function () {
+            var id = $(this).data("id");
+            $.ajax({
+                url: "/AdminUsers/DeleteConfirmed/" + id,
+                type: "POST",
+                success: function (res) {
+                    if (res.success) {
+                        $("#userModal").modal("hide");
+                        $("#row-" + id).fadeOut(400, function () { $(this).remove(); });
+                    } else {
+                        alert(res.message);
+                    }
+                },
+                error: function () {
+                    alert("Lỗi khi xóa người dùng!");
+                }
+            });
+        });
+    });
+</script>
+}

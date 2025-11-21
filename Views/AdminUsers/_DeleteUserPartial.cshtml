@@ -1,0 +1,15 @@
+@model CoffeeWebsite.Models.User
+
+<div class="modal-header">
+    <h5 class="modal-title text-danger">Xác nhận xóa tài khoản</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body text-center">
+    <p>Bạn có chắc muốn xóa tài khoản <strong class="text-danger">@Model.Username</strong> không?</p>
+</div>
+
+<div class="modal-footer justify-content-center">
+    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+    <button type="button" class="btn btn-danger rounded-pill px-4" id="confirmDeleteBtn" data-id="@Model.Id">Xóa</button>
+</div>

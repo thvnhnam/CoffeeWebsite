@@ -1,0 +1,90 @@
+@model IEnumerable<CoffeeWebsite.Models.Product>
+
+@{
+    var color = ViewBag.Color ?? "#ffb347";
+    var categoryName = ViewBag.CategoryName ?? "Danh mục";
+    var uniqueId = categoryName.Replace(" ", "").Replace("☕", "").Replace("🍵", "").Replace("🍰", "");
+}
+
+<div class="container my-5">
+    <h3 class="fw-bold mb-3 text-center" style="color:@color">@categoryName</h3>
+
+    <div class="text-center position-relative">
+        <!-- Danh sách sản phẩm -->
+       <div id="@uniqueId-row"
+     class="scroll-row d-flex mx-auto"
+     style="overflow-x: auto; scroll-behavior: smooth; max-width: 1500px; scrollbar-width: none;">
+            @foreach (var p in Model)
+            {
+                <div class="card border-0 shadow-sm flex-shrink-0" style="width: 300px; height: 400px;">
+                    <img src="@p.ImageUrl" class="card-img-top" alt="@p.Name"
+                         style="height:250px;object-fit:scale-down;">
+                    <div class="card-body text-center">
+                        <h6 class="fw-bold">@p.Name</h6>
+                        <p class="text-danger fw-bold mb-0">@p.Price.ToString("N0") VNĐ</p>
+                        <a class="btn rounded-pill px-3 mt-2 view-detail"
+                           data-id="@p.Id"
+                           style="background-color:@color;border:none;color:white;">
+                            <i class="bi bi-cart"></i> Mua ngay
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div id="@uniqueId-indicators" class="mt-3 d-flex justify-content-center gap-2"></div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const row = document.getElementById("@uniqueId-row");
+    const indicatorsContainer = document.getElementById("@uniqueId-indicators");
+
+    if (!row || !indicatorsContainer) return;
+
+    const cardWidth = 270 + 20;
+    const visibleCount = 4;
+    const totalCards = row.querySelectorAll(".card").length;
+    const totalPages = Math.ceil(totalCards / visibleCount);
+
+    if (totalPages <= 1) return;
+
+    for (let i = 0; i < totalPages; i++) {
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dot.dataset.index = i;
+        dot.style.backgroundColor = i === 0 ? "@color" : "#ccc";
+        indicatorsContainer.appendChild(dot);
+    }
+
+    const dots = indicatorsContainer.querySelectorAll(".dot");
+
+    const updateActiveDot = () => {
+        const scrollLeft = row.scrollLeft;
+        const pageIndex = Math.round(scrollLeft / (cardWidth * visibleCount));
+        dots.forEach((dot, i) => {
+            dot.style.backgroundColor = i === pageIndex ? "@color" : "#ccc";
+        });
+    };
+
+    dots.forEach(dot => {
+        dot.addEventListener("click", () => {
+            const index = parseInt(dot.dataset.index);
+            row.scrollTo({
+                left: index * (cardWidth * visibleCount),
+                behavior: "smooth"
+            });
+        });
+    });
+
+    row.addEventListener("scroll", () => {
+        clearTimeout(row._scrollTimeout);
+        row._scrollTimeout = setTimeout(updateActiveDot, 100);
+    });
+
+    updateActiveDot();
+});
+</script>
+}

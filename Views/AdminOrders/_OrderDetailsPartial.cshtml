@@ -1,0 +1,45 @@
+@model CoffeeWebsite.Models.Order
+
+<div class="modal-header">
+    <h5 class="modal-title fw-bold text-dark">Chi tiết đơn hàng #@Model.Id</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+    <p><strong>Khách hàng:</strong> @Model.CustomerName</p>
+    <p><strong>Điện thoại:</strong> @Model.Phone</p>
+    <p><strong>Địa chỉ:</strong> @Model.Address</p>
+    <p><strong>Ngày đặt:</strong> @Model.OrderDate.ToString("HH:mm dd/MM/yyyy")</p>
+    <p><strong>Trạng thái:</strong> <span class="text-dark">@Model.Status</span></p>
+
+    <hr />
+    <table class="table table-sm table-bordered text-center">
+        <thead class="table-secondary">
+            <tr>
+                <th>Sản phẩm</th>
+                <th>Giá</th>
+                <th>Số lượng</th>
+                <th>Tổng</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.OrderDetails)
+            {
+                <tr>
+                    <td>@item.Product.Name</td>
+                    <td>@item.Product.Price.ToString("N0") VNĐ</td>
+                    <td>@item.Quantity</td>
+                    <td>@((item.Product.Price * item.Quantity).ToString("N0")) VNĐ</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="text-end mt-3">
+        <strong>Tổng cộng: @Model.TotalAmount.ToString("N0") VNĐ</strong>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+</div>

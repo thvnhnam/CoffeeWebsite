@@ -1,0 +1,48 @@
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+<div class="d-flex justify-content-center align-items-center" style="min-height: 80vh; background-color: #fffaf4;">
+    <div id="registerCard" class="card shadow-lg p-4 rounded-4" style="width: 400px; border: none;">
+        <div class="text-center mb-4">
+            <h3 class="fw-bold" style="color: #2c1a0f;">☕ Đăng ký tài khoản</h3>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger text-center py-2">@ViewBag.Error</div>
+        }
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success text-center py-2">@TempData["Message"]</div>
+        }
+
+        <form method="post" asp-action="Register">
+            <div class="form-floating mb-3">
+                <input type="text" name="Username" class="form-control rounded-3" id="username" placeholder="Tên đăng nhập" required />
+                <label for="username">Tên đăng nhập</label>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input type="email" name="Email" class="form-control rounded-3" id="email" placeholder="Email" required />
+                <label for="email">Email</label>
+            </div>
+
+            <div class="form-floating mb-4">
+                <input type="password" name="PasswordHash" class="form-control rounded-3" id="password" placeholder="Mật khẩu" required />
+                <label for="password">Mật khẩu</label>
+            </div>
+
+            <button type="submit" class="btn w-100 py-2 fw-bold text-white rounded-3" 
+                    style="background-color: #ffb347; border: none; transition: 0.3s;">
+                Đăng ký
+            </button>
+
+            <div class="text-center mt-3">
+                <a asp-action="Login" class="text-decoration-none" style="color: #2c1a0f;">
+                    Đã có tài khoản? <span class="fw-semibold">Đăng nhập ngay</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,40 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="d-flex justify-content-center align-items-center" style="min-height: 80vh; background-color: #fffaf4;">
+    <div id="loginCard" class="card shadow-lg p-4 rounded-4" style="width: 400px; border: none;">
+        <div class="text-center mb-4">
+            <h3 class="fw-bold" style="color: #2c1a0f;">☕ Đăng nhập</h3>
+            <p class="text-muted small">Chào mừng quay lại với THVNHNAM Coffee</p>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger text-center py-2">@ViewBag.Error</div>
+        }
+
+        <form method="post" asp-action="Login">
+            <div class="form-floating mb-3">
+                <input type="text" name="username" class="form-control rounded-3" id="usernameInput" placeholder="Tên đăng nhập" required />
+                <label for="usernameInput">Tên đăng nhập</label>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input type="password" name="password" class="form-control rounded-3" id="passwordInput" placeholder="Mật khẩu" required />
+                <label for="passwordInput">Mật khẩu</label>
+            </div>
+
+            <button type="submit" class="btn w-100 py-2 fw-bold text-white rounded-3" 
+                    style="background-color: #2c1a0f; border: none; transition: 0.3s;">
+                Đăng nhập
+            </button>
+
+            <div class="text-center mt-3">
+                <a asp-action="Register" class="text-decoration-none" style="color: #ffb347;">
+                    Chưa có tài khoản? <span class="fw-semibold">Đăng ký ngay</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

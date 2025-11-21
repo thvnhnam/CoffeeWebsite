@@ -1,0 +1,15 @@
+@model int
+
+<a href="/Cart" class="nav-link d-flex align-items-center position-relative px-2" style="padding-top: 0; padding-bottom: 0;">
+    <div class="position-relative d-flex align-items-center justify-content-center" style="height: 20px;">
+        <i class="bi bi-cart3 fs-5" style="line-height: 1;"></i>
+        @if (Model > 0)
+        {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                  style="font-size: 10px; padding: 1px 4px; transform: translate(-40%, -35%);">
+                @Model
+            </span>
+        }
+    </div>
+    <span class="fw-semibold ms-1" style="font-size: 16px;">Giỏ hàng</span>
+</a>

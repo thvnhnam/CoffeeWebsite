@@ -1,0 +1,108 @@
+@model IEnumerable<CoffeeWebsite.Models.Order>
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+    Layout = "_AdminLayout";
+}
+
+<h2 class="mb-4">📦 Quản lý đơn hàng</h2>
+
+<table class="table align-middle">
+    <thead class="table-dark text-center">
+        <tr>
+            <th>Mã</th>
+            <th>Khách hàng</th>
+            <th>Ngày đặt</th>
+            <th>Tổng tiền</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody id="orderTableBody">
+        @foreach (var o in Model)
+        {
+            <tr id="row-@o.Id" class="text-center">
+                <td>#@o.Id</td>
+                <td>@o.CustomerName</td>
+                <td>@o.OrderDate.ToString("HH:mm dd/MM/yyyy")</td>
+                <td>@o.TotalAmount.ToString("N0") VNĐ</td>
+                <td>
+                    <select class="form-select form-select-sm status-select" data-id="@o.Id">
+                        <option value="Đang xử lý" selected="@("Đang xử lý" == o.Status)">Đang xử lý</option>
+                        <option value="Đang giao" selected="@("Đang giao" == o.Status)">Đang giao</option>
+                        <option value="Hoàn thành" selected="@("Hoàn thành" == o.Status)">Hoàn thành</option>
+                        <option value="Đã hủy" selected="@("Đã hủy" == o.Status)">Đã hủy</option>
+                    </select>
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        <a href="javascript:void(0)" class="action-btn edit btn-view" data-id="@o.Id">👁️ Xem</a>
+                        <a href="javascript:void(0)" class="action-btn delete btn-delete" data-id="@o.Id">🗑️ Xóa</a>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Modal -->
+<div class="modal fade" id="orderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" id="orderModalContent"></div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    $(document).ready(function () {
+
+        // ✅ Cập nhật trạng thái
+        $(".status-select").change(function () {
+            const id = $(this).data("id");
+            const status = $(this).val();
+            $.post("/AdminOrders/UpdateStatus", { id, status }, res => {
+                if (res.success) {
+                    console.log("Cập nhật trạng thái thành công");
+                }
+            });
+        });
+
+        // ✅ Xem chi tiết đơn hàng
+        $(".btn-view").click(function () {
+            var id = $(this).data("id");
+            $.get("/AdminOrders/DetailsPartial/" + id, function (html) {
+                $("#orderModalContent").html(html);
+                $("#orderModal").modal("show");
+            });
+        });
+
+        // ✅ Xóa đơn hàng
+        $(".btn-delete").click(function () {
+            var id = $(this).data("id");
+            $.get("/AdminOrders/DeletePartial/" + id, function (html) {
+                $("#orderModalContent").html(html);
+                $("#orderModal").modal("show");
+            });
+        });
+
+        // ✅ Xác nhận xóa
+        $(document).on("click", "#confirmDeleteBtn", function () {
+            var id = $(this).data("id");
+            $.ajax({
+                url: "/AdminOrders/DeleteConfirmed/" + id,
+                type: "POST",
+                success: function (res) {
+                    if (res.success) {
+                        $("#orderModal").modal("hide");
+                        $("#row-" + id).fadeOut(400, function () { $(this).remove(); });
+                    } else {
+                        alert(res.message);
+                    }
+                },
+                error: function () {
+                    alert("Lỗi khi xóa đơn hàng!");
+                }
+            });
+        });
+    });
+</script>
+}

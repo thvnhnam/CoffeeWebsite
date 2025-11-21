@@ -1,0 +1,101 @@
+@model IEnumerable<CoffeeWebsite.Models.Product>
+
+@{
+    ViewData["Title"] = "Sản phẩm";
+}
+
+<div class="container my-5">
+    <h2 class="fw-bold text-center text-uppercase mb-4">@ViewBag.CategoryName</h2>
+
+    <!-- Thanh tìm kiếm -->
+    <form method="get" asp-controller="Product" asp-action="Index" class="text-center mb-4">
+        <input type="hidden" name="categoryId" value="@ViewBag.SelectedCategoryId" />
+        <div class="input-group justify-content-center">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control w-50"
+                   placeholder="Tìm kiếm sản phẩm...">
+            <button type="submit" class="btn btn-dark">Tìm kiếm</button>
+        </div>
+    </form>
+
+    <!-- Thanh danh mục -->
+    <div class="d-flex justify-content-center mb-4">
+        <a asp-controller="Product" asp-action="Index"
+           class="btn btn-outline-dark mx-1 @(ViewBag.SelectedCategoryId == null ? "active" : "")">Tất cả</a>
+        <a asp-controller="Product" asp-action="Index" asp-route-categoryId="1"
+           class="btn btn-outline-dark mx-1 @(ViewBag.SelectedCategoryId == 1 ? "active" : "")">Cà phê</a>
+        <a asp-controller="Product" asp-action="Index" asp-route-categoryId="2"
+           class="btn btn-outline-dark mx-1 @(ViewBag.SelectedCategoryId == 2 ? "active" : "")">Trà</a>
+        <a asp-controller="Product" asp-action="Index" asp-route-categoryId="3"
+           class="btn btn-outline-dark mx-1 @(ViewBag.SelectedCategoryId == 3 ? "active" : "")">Bánh</a>
+    </div>
+
+    <!-- Danh sách sản phẩm -->
+    <div class="row">
+        @foreach (var p in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <img src="@p.ImageUrl" class="card-img-top" alt="@p.Name" style="height:250px;object-fit:scale-down;">
+                    <div class="card-body text-center">
+                        <h5 class="fw-bold">@p.Name</h5>
+                        <p class="text-muted small">@p.Description</p>
+                        <h5 class="text-danger fw-bold">@p.Price.ToString("N0") VNĐ</h5>
+
+                        <div class="d-flex justify-content-center gap-2 mt-2">
+                            <a class="btn rounded-pill px-3 mt-2 view-detail"
+                                data-id="@p.Id"
+                                style="background-color:#ffb347;border:none;color:white;">
+                                <i class="bi bi-cart"></i> MUA NGAY
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Phân trang -->
+    @if (ViewBag.TotalPages > 1)
+    {
+        <nav class="d-flex justify-content-center mt-4">
+            <ul class="pagination">
+                @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                {
+                    <li class="page-item @(ViewBag.CurrentPage == i ? "active" : "")">
+                        <a class="page-link"
+                           asp-controller="Product"
+                           asp-action="Index"
+                           asp-route-categoryId="@ViewBag.SelectedCategoryId"
+                           asp-route-search="@ViewBag.Search"
+                           asp-route-page="@i">@i</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+</div>
+
+<!-- Modal chi tiết sản phẩm -->
+<div class="modal fade" id="productDetailModal" tabindex="-1" aria-labelledby="productDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" id="productDetailContent">
+            <!-- Partial sẽ load ở đây -->
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).on("click", ".view-detail", function (e) {
+            e.preventDefault();
+            var id = $(this).data("id");
+
+            $.get("/Product/DetailPartial/" + id, function (html) {
+                $("#productDetailContent").html(html);
+                $("#productDetailModal").modal("show");
+            }).fail(function () {
+                alert("Không tải được chi tiết sản phẩm.");
+            });
+        });
+    </script>
+}

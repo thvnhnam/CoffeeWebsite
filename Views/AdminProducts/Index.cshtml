@@ -1,0 +1,86 @@
+@model IEnumerable<CoffeeWebsite.Models.Product>
+@{
+    ViewData["Title"] = "Quản lý sản phẩm";
+    Layout = "_AdminLayout";
+}
+
+<a class="btn mb-3" asp-action="Create">+ Thêm sản phẩm</a>
+
+<table class="table align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Hình ảnh</th>
+            <th>Tên</th>
+            <th>Giá</th>
+            <th>Danh mục</th>
+            <th>Mô tả</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody id="productTableBody">
+        @foreach (var item in Model)
+        {
+            <tr id="row-@item.Id">
+                <td><img src="@item.ImageUrl" width="80" height="80" style="object-fit:cover;border-radius:8px;" /></td>
+                <td>@item.Name</td>
+                <td>@item.Price.ToString("N0") đ</td>
+                <td>@item.Category?.Name</td>
+                <td>@item.Description</td>
+                <td>
+                    <div class="action-buttons">
+                        <a class="action-btn edit" asp-action="Edit" asp-route-id="@item.Id">✏️ Sửa</a>
+                        <a href="javascript:void(0)" class="action-btn delete btn-delete" data-id="@item.Id">🗑️ Xóa</a>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- ✅ Modal rỗng để load partial -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" id="deleteModalContent">
+            <!-- Nội dung Partial sẽ load ở đây -->
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            // Khi click nút Xóa
+            $(".btn-delete").click(function () {
+                var id = $(this).data("id");
+
+                // Load Partial View (modal nội dung)
+                $.get("/AdminProducts/DeletePartial/" + id, function (html) {
+                    $("#deleteModalContent").html(html);
+                    $("#deleteModal").modal("show");
+                });
+            });
+
+            // Khi xác nhận xóa trong modal (sự kiện gắn động)
+            $(document).on("click", "#confirmDeleteBtn", function () {
+                var id = $(this).data("id");
+
+                $.ajax({
+                    url: "/AdminProducts/DeleteConfirmed/" + id,
+                    type: "POST",
+                    success: function (res) {
+                        if (res.success) {
+                            $("#deleteModal").modal("hide");
+                            $("#row-" + id).fadeOut(400, function () { $(this).remove(); });
+                        } else {
+                            alert(res.message);
+                        }
+                    },
+                    error: function () {
+                        alert("Lỗi khi xóa sản phẩm!");
+                    }
+                });
+            });
+        });
+    </script>
+}

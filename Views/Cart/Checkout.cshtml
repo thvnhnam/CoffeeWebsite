@@ -1,0 +1,98 @@
+@model List<CoffeeWebsite.Models.CartItem>
+@{
+    ViewData["Title"] = "Thanh toán";
+    var user = ViewBag.User as CoffeeWebsite.Models.User;
+    bool hasInfo = user?.FullName != null && user?.Phone != null && user?.Address != null;
+    int discountPercent = ViewBag.DiscountPercent ?? 0;
+    decimal subtotal = Model.Sum(x => x.Product.Price * x.Quantity);
+    decimal discountAmount = subtotal * discountPercent / 100;
+    decimal total = subtotal - discountAmount;
+
+}
+
+<div class="container mt-5">
+    <h2 class="fw-bold mb-4 text-center">Xác nhận đơn hàng</h2>
+
+    <table class="table table-striped text-center align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Sản phẩm</th>
+                <th>Giá</th>
+                <th>Số lượng</th>
+                <th>Tổng</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Product.Name</td>
+                    <td>@item.Product.Price.ToString("N0") VNĐ</td>
+                    <td>@item.Quantity</td>
+                    <td>@((item.Product.Price * item.Quantity).ToString("N0")) VNĐ</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+
+     @if (discountPercent > 0)
+    {
+        <h5 class="text-danger text-end">
+            Giảm @discountPercent%: -@discountAmount.ToString("N0") VNĐ
+        </h5>
+    }
+
+    <h4 class="text-end">
+        Tổng thanh toán:
+        <span class="text-primary fw-bold">
+            @total.ToString("N0") VNĐ
+        </span>
+    </h4>
+
+
+
+    <form asp-action="PlaceOrder" method="post" class="mt-5 shadow p-4 rounded bg-light position-relative">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Thông tin giao hàng</h5>
+
+            @if (hasInfo)
+            {
+                <button type="button" id="editInfoBtn" class="btn btn-sm btn-outline-primary">
+                    Sửa
+                </button>
+            }
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Họ tên</label>
+            <input type="text" name="CustomerName" class="form-control"
+                   value="@user?.FullName" @(hasInfo ? "readonly" : "") required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Số điện thoại</label>
+            <input type="text" name="Phone" class="form-control"
+                   value="@user?.Phone" @(hasInfo ? "readonly" : "") required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Địa chỉ giao hàng</label>
+            <textarea name="Address" class="form-control" required @(hasInfo ? "readonly" : "")>@user?.Address</textarea>
+        </div>
+
+        <div class="text-end">
+            <a href="/Cart" class="btn btn-outline-dark me-2">Quay lại giỏ hàng</a>
+            <button type="submit" class="btn btn-dark px-4">Đặt hàng</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById("editInfoBtn")?.addEventListener("click", () => {
+            document.querySelectorAll("input[readonly], textarea[readonly]").forEach(el => {
+                el.removeAttribute("readonly");
+            });
+            document.getElementById("editInfoBtn").remove(); // ẩn nút sửa sau khi bật chỉnh
+        });
+    </script>
+}

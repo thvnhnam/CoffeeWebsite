@@ -1,0 +1,130 @@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_AdminLayout";
+}
+
+<h2 class="mb-4 fw-bold">📊 Thống kê tổng quan</h2>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <div class="p-3 bg-primary text-white rounded shadow-sm">
+            <h5>Tổng đơn hàng</h5>
+            <h2>@ViewBag.TotalOrders</h2>
+        </div>
+    </div>
+
+    <div class="col-md-2">
+        <div class="p-3 bg-warning text-white rounded shadow-sm">
+            <h5>Đang xử lý</h5>
+            <h2>@ViewBag.Processing</h2>
+        </div>
+    </div>
+
+    <div class="col-md-2">
+        <div class="p-3 bg-info text-white rounded shadow-sm">
+            <h5>Đang giao</h5>
+            <h2>@ViewBag.Shipping</h2>
+        </div>
+    </div>
+
+    <div class="col-md-2">
+        <div class="p-3 bg-success text-white rounded shadow-sm">
+            <h5>Hoàn thành</h5>
+            <h2>@ViewBag.Completed</h2>
+        </div>
+    </div>
+
+    <div class="col-md-2">
+        <div class="p-3 bg-danger text-white rounded shadow-sm">
+            <h5>Đã hủy</h5>
+            <h2>@ViewBag.Cancelled</h2>
+        </div>
+    </div>
+</div>
+
+<hr />
+
+<h4 class="fw-bold">💰 Doanh thu</h4>
+
+<div class="row my-3">
+    <div class="col-md-4">
+        <div class="p-3 bg-dark text-white rounded shadow-sm">
+            <h6>Tổng doanh thu</h6>
+            <h3>@ViewBag.TotalRevenue.ToString("N0") VNĐ</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="p-3 bg-secondary text-white rounded shadow-sm">
+            <h6>Doanh thu hôm nay</h6>
+            <h3>@ViewBag.TodayRevenue.ToString("N0") VNĐ</h3>
+        </div>
+    </div>
+
+   <div class="col-md-4">
+    <form class="row g-2">
+        <div class="col-6">
+            <label class="form-label">Bộ lọc ngày</label>
+            <input type="date" class="form-control" id="startDate" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
+        </div>
+
+        <div class="col-6">
+            <label class="form-label">&nbsp;</label>
+            <input type="date" class="form-control" id="endDate" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
+        </div>
+
+        <div class="col-12 d-flex justify-content-center">
+            <button type="button" id="filterBtn" class="btn btn-warning px-4">
+                Lọc
+            </button>
+        </div>
+    </form>
+</div>
+</div>
+
+<canvas id="revenueChart" height="90"></canvas>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const labels = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Select(x => x.Date)));
+        const data = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Select(x => x.Revenue)));
+
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+
+        const chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Doanh thu theo ngày (VNĐ)",
+                    data: data,
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        ticks: {
+                            callback: value => value.toLocaleString() + " đ"
+                        }
+                    }
+                }
+            }
+        });
+
+        $("#filterBtn").click(function () {
+            const start = $("#startDate").val();
+            const end = $("#endDate").val();
+
+            if (!start || !end) {
+                alert("Vui lòng chọn đầy đủ ngày bắt đầu và kết thúc");
+                return;
+            }
+
+            window.location.href = `/AdminDashboard/Index?start=${start}&end=${end}`;
+        });
+    </script>
+}

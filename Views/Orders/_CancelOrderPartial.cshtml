@@ -1,0 +1,16 @@
+@model CoffeeWebsite.Models.Order
+
+<div class="modal-header">
+    <h5 class="modal-title text-danger">Xác nhận hủy đơn</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body text-center">
+    <p>Bạn có chắc muốn <strong class="text-danger">hủy đơn hàng #@Model.Id</strong> không?</p>
+    <p><small>Trạng thái hiện tại: <strong>@Model.Status</strong></small></p>
+</div>
+
+<div class="modal-footer justify-content-center">
+    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Không</button>
+    <button type="button" class="btn btn-danger rounded-pill px-4" id="confirmCancelBtn" data-id="@Model.Id">Hủy đơn</button>
+</div>

@@ -1,0 +1,190 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+.btn:hover {
+  opacity: 0.9;
+}
+
+
+.form-floating>.form-control-plaintext::placeholder,
+.form-floating>.form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating>.form-control-plaintext:focus::placeholder,
+.form-floating>.form-control:focus::placeholder {
+  text-align: start;
+}
+
+.text-shadow {
+  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.carousel-caption {
+  background: rgba(0, 0, 0, 0.35);
+  padding: 15px 20px;
+  border-radius: 12px;
+}
+
+
+
+/* Căn chỉnh lại hai nút tăng giảm cho đẹp */
+.quantity-btn {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    border-radius: 8px;
+}
+
+.quantity-input {
+    width: 70px;
+    height: 35px;
+    border-radius: 8px;
+}
+
+.quantity-btn:hover {
+    background-color: #f1f1f1;
+}
+.pagination .page-link {
+  color: #000; /* chữ đen */
+  border: 1px solid #000;
+  background-color: #fff; /* nền trắng */
+  padding: 8px 15px;
+  margin: 0 3px;
+  transition: 0.2s;
+}
+
+/* Hover */
+.pagination .page-link:hover {
+  background-color: #000;
+  color: #fff;
+}
+
+/* Nút đang chọn */
+.pagination .page-item.active .page-link {
+  background-color: #000 !important;
+  color: #fff !important;
+  border-color: #000 !important;
+}
+
+/* Loại bỏ viền focus xanh */
+.pagination .page-link:focus {
+  box-shadow: none;
+}
+
+.scroll-row {
+  display: flex;
+  flex-wrap: nowrap; /* Không cho xuống hàng */
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  gap: 24px;
+  justify-content: flex-start;
+}
+
+.scroll-row::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-row .card {
+  flex: 0 0 auto;
+  width: 270px;
+  height: 420px;
+  scroll-snap-align: start;
+}
+
+.scroll-row {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  gap: 20px; 
+  justify-content: flex-start;
+  scroll-snap-type: x mandatory;
+}
+
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  background-color: #ccc;
+  transition: background-color 0.3s ease;
+  cursor: pointer;
+}
+
+
+.card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+}
+table.table th, table.table td {
+  vertical-align: middle;
+}
+
+button[data-bs-toggle="collapse"] {
+  transition: all 0.2s ease-in-out;
+}
+
+button[data-bs-toggle="collapse"]:hover {
+  background-color: #3b3b3b;
+  color: white;
+}
+
+.collapse.show td {
+  border-top: 1px solid #ddd;
+}
+
+#loginCard:hover,
+#registerCard:hover {
+  transform: none !important;
+}
+
+.navbar .nav-link {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 10px;
+}
+
+.navbar .nav-link i {
+  display: inline-flex;
+  align-items: center;
+}
+
+.navbar .badge {
+  line-height: 1;
+}

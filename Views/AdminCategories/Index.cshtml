@@ -1,0 +1,77 @@
+@model IEnumerable<CoffeeWebsite.Models.Category>
+@{
+    ViewData["Title"] = "Quản lý danh mục";
+    Layout = "_AdminLayout";
+}
+
+<a class="btn mb-3" asp-action="Create">+ Thêm danh mục</a>
+
+<table class="table align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Tên danh mục</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody id="categoryTableBody">
+        @foreach (var item in Model)
+        {
+            <tr id="row-@item.Id">
+                <td>@item.Name</td>
+                <td>
+                    <div class="action-buttons">
+                        <a class="action-btn edit" asp-action="Edit" asp-route-id="@item.Id">✏️ Sửa</a>
+                        <a href="javascript:void(0)" class="action-btn delete btn-delete" data-id="@item.Id">🗑️ Xóa</a>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Modal Partial -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" id="deleteModalContent">
+            <!-- Nội dung Partial View sẽ được load -->
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            // Khi click nút Xóa
+            $(".btn-delete").click(function () {
+                var id = $(this).data("id");
+
+                $.get("/AdminCategories/DeletePartial/" + id, function (html) {
+                    $("#deleteModalContent").html(html);
+                    $("#deleteModal").modal("show");
+                });
+            });
+
+            // Khi xác nhận xóa trong modal
+            $(document).on("click", "#confirmDeleteBtn", function () {
+                var id = $(this).data("id");
+
+                $.ajax({
+                    url: "/AdminCategories/DeleteConfirmed/" + id,
+                    type: "POST",
+                    success: function (res) {
+                        if (res.success) {
+                            $("#deleteModal").modal("hide");
+                            $("#row-" + id).fadeOut(400, function () { $(this).remove(); });
+                        } else {
+                            alert(res.message);
+                        }
+                    },
+                    error: function () {
+                        alert("Lỗi khi xóa danh mục!");
+                    }
+                });
+            });
+        });
+    </script>
+}

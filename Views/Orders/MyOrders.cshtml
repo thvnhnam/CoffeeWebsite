@@ -1,0 +1,100 @@
+@model IEnumerable<CoffeeWebsite.Models.Order>
+
+<h2 class="text-center mt-4 mb-4">☕ Đơn hàng của tôi</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center">
+        Bạn chưa có đơn hàng nào.
+    </div>
+}
+else
+{
+    <table class="table table-striped table-hover shadow-sm align-middle">
+        <thead class="table-dark text-center">
+            <tr>
+                <th>Mã đơn</th>
+                <th>Ngày đặt</th>
+                <th>Địa chỉ</th>
+                <th>Số điện thoại</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var order in Model)
+        {
+            <tr class="text-center" id="row-@order.Id">
+                <td>@order.Id</td>
+                <td>@order.OrderDate.ToString("HH:mm dd/MM/yyyy")</td>
+                <td>@order.Address</td>
+                <td>@order.Phone</td>
+                <td>@order.TotalAmount.ToString("N0") VNĐ</td>
+                <td>
+                    @if (order.Status == "Đã hủy")
+                        { <span class="badge bg-danger">@order.Status</span> }
+                    else if (order.Status == "Hoàn thành")
+                        { <span class="badge bg-success">@order.Status</span> }
+                    else
+                        { <span class="badge bg-warning text-dark">@order.Status</span> }
+                </td>
+                <td>
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="javascript:void(0)" class="btn btn-sm btn-outline-dark btn-view" data-id="@order.Id">Xem</a>
+
+                        @if (order.Status != "Hoàn thành" && order.Status != "Đã hủy")
+                        {
+                            <a href="javascript:void(0)" class="btn btn-sm btn-outline-danger btn-cancel" data-id="@order.Id">Hủy</a>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+<!-- Modal -->
+<div class="modal fade" id="orderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" id="orderModalContent"></div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+$(document).ready(function () {
+
+    $(".btn-view").click(function () {
+        var id = $(this).data("id");
+        $.get("/Orders/DetailsPartial/" + id, function (html) {
+            $("#orderModalContent").html(html);
+            $("#orderModal").modal("show");
+        });
+    });
+
+    $(".btn-cancel").click(function () {
+        var id = $(this).data("id");
+        $.get("/Orders/CancelPartial/" + id, function (html) {
+            $("#orderModalContent").html(html);
+            $("#orderModal").modal("show");
+        });
+    });
+
+    $(document).on("click", "#confirmCancelBtn", function () {
+        var id = $(this).data("id");
+        $.post("/Orders/CancelConfirmed/" + id, function (res) {
+            if (res.success) {
+                $("#orderModal").modal("hide");
+                $("#row-" + id + " td:nth-child(6)").html('<span class="badge bg-danger">Đã hủy</span>');
+                $("#row-" + id + " .btn-cancel").remove();
+            } else {
+                alert(res.message);
+            }
+        });
+    });
+
+});
+</script>
+}

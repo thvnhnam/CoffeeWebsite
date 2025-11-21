@@ -1,0 +1,21 @@
+@model CoffeeWebsite.Models.Category
+@{
+    ViewData["Title"] = "Chỉnh sửa danh mục";
+    Layout = "_AdminLayout";
+}
+
+<div class="form-container">
+    <h2 class="mb-4">Chỉnh sửa danh mục: @Model.Name</h2>
+
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-group mb-3">
+            <label>Tên danh mục</label>
+            <input asp-for="Name" class="form-control" required />
+        </div>
+
+        <button type="submit" class="btn btn-dark px-4 py-2 rounded-pill">Cập nhật</button>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 py-2">Quay lại</a>
+    </form>
+</div>

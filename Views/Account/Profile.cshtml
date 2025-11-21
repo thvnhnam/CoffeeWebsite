@@ -1,0 +1,37 @@
+@model CoffeeWebsite.Models.User
+@{
+    ViewData["Title"] = "Tài khoản của tôi";
+}
+
+<div class="container mt-5" style="max-width: 600px;">
+    <h2 class="fw-bold mb-4 text-center">Tài khoản của tôi</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <form asp-action="Profile" method="post" class="shadow p-4 rounded bg-light">
+        <div class="mb-3">
+            <label class="form-label">Họ và tên</label>
+            <input type="text" asp-for="FullName" class="form-control" placeholder="Nhập họ tên..." />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Số điện thoại</label>
+            <input type="text" asp-for="Phone" class="form-control" placeholder="Nhập số điện thoại..." />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Địa chỉ giao hàng</label>
+            <textarea asp-for="Address" class="form-control" placeholder="Nhập địa chỉ..."></textarea>
+        </div>
+
+        <div class="text-end d-flex justify-content-between mt-3">
+            <a asp-action="ChangePassword" class="btn btn-secondary px-4">
+                Đổi mật khẩu
+            </a>
+            <button type="submit" class="btn btn-dark px-4">Lưu thông tin</button>
+        </div>
+    </form>
+</div>
